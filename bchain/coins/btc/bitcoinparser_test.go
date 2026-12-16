@@ -795,6 +795,39 @@ func TestUnpackTx(t *testing.T) {
 	}
 }
 
+func TestParseXpubChangeIndexLimit(t *testing.T) {
+	const tpub = "tpubDC88gkaZi5HvJGxGDNLADkvtdpni3mLmx6vr2KnXmWMG8zfkBRggsxHVBkUpgcwPe2KKpkyvTJCdXHb1UHEWE64vczyyPQfHr1skBcsRedN"
+	parser := NewBitcoinParser(GetChainParams("test"), &Configuration{XPubMagic: 70617039, XPubMagicSegwitP2sh: 71979618, XPubMagicSegwitNative: 73342198})
+	tests := []struct {
+		changes string
+		want    int // 0 means an error
+	}{
+		{"", 2},
+		{"/<0;1>/*", 2},
+		{"/{0,1}/*", 2},
+		{"/<0;1;2>/*", 3},
+		{"/{0,1,2}/*", 3},
+		{"/<0;1;2;3>/*", 0},
+		{"/{0,1,2,3}/*", 0},
+	}
+	for _, tt := range tests {
+		got, err := parser.ParseXpub("wpkh(" + tpub + tt.changes + ")")
+		if tt.want == 0 {
+			if err == nil {
+				t.Errorf("ParseXpub(%q) accepted %d change indexes, want an error", tt.changes, len(got.ChangeIndexes))
+			}
+			continue
+		}
+		if err != nil {
+			t.Errorf("ParseXpub(%q) error = %v", tt.changes, err)
+			continue
+		}
+		if len(got.ChangeIndexes) != tt.want {
+			t.Errorf("ParseXpub(%q) got %d change indexes, want %d", tt.changes, len(got.ChangeIndexes), tt.want)
+		}
+	}
+}
+
 func TestParseXpubDescriptors(t *testing.T) {
 	btcMainParser := NewBitcoinParser(GetChainParams("main"), &Configuration{XPubMagic: 76067358, XPubMagicSegwitP2sh: 77429938, XPubMagicSegwitNative: 78792518})
 	btcTestnetParser := NewBitcoinParser(GetChainParams("test"), &Configuration{XPubMagic: 70617039, XPubMagicSegwitP2sh: 71979618, XPubMagicSegwitNative: 73342198})

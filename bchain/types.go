@@ -268,8 +268,8 @@ const (
 )
 
 // MaxXpubChangeIndexes limits how many change branches one xpub descriptor can
-// expand during account scans.
-const MaxXpubChangeIndexes = 10
+// expand during account scans. Upstream allows 10; wallets use 0 and 1.
+const MaxXpubChangeIndexes = 3
 
 // XpubDescriptor contains parsed data from xpub descriptor
 type XpubDescriptor struct {
